@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Директор vs Бухгалтер · Три фрагмента</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #e9edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+        }
+
+        .card {
+            max-width: 840px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 20, 40, 0.25),
+                        0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.2s ease;
+        }
+
+        .dialogue {
+            background: #ffffffcc;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 1.8rem 1.8rem 1.2rem;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 8px 18px rgba(0,20,30,0.06);
+            border: 1px solid #ffffff;
+        }
+
+        .avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 40px;
+            background: #d0d9e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 400;
+            color: #1e2b3c;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            flex-shrink: 0;
+            background: #eef2f9;
+            border: 1px solid #ffffff;
+        }
+
+        .avatar.ceo { background: #dae3f0; }
+        .avatar.acc { background: #e3eaf5; }
+
+        .speech-bubble {
+            flex: 1;
+            background: #f2f6fe;
+            padding: 0.9rem 1.4rem;
+            border-radius: 24px 24px 24px 8px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #1c2a3a;
+            font-weight: 450;
+            letter-spacing: -0.01em;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            word-break: break-word;
+        }
+
+        .speech-bubble.acc-bubble {
+            background: #f0f4fd;
+            border-radius: 24px 24px 8px 24px;
+        }
+        .speech-bubble.ceo-bubble { background: #eef3fc; }
+
+        .speaker-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #4b5f77;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            opacity: 0.7;
+        }
+
+        .balance-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 1.4rem 1.8rem;
+            margin: 1.2rem 0 1.6rem;
+            box-shadow: 0 8px 18px -6px rgba(26, 45, 70, 0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: all 0.25s ease;
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .balance-header h4 {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #3c526a;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .balance-header span {
+            font-size: 0.75rem;
+            background: #eef3fa;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            color: #1f3a57;
+            font-weight: 500;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem 1.8rem;
+            font-size: 0.95rem;
+        }
+
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #dce3ed;
+            padding: 0.5rem 0 0.25rem;
+            color: #1e3247;
+        }
+
+        .balance-item .label {
+            font-weight: 400;
+            color: #435a75;
+        }
+
+        .balance-item .value {
+            font-weight: 550;
+            letter-spacing: 0.01em;
+            background: #f6f9ff;
+            padding: 0 0.4rem;
+            border-radius: 12px;
+        }
+
+        .balance-total {
+            margin-top: 0.6rem;
+            border-top: 2px solid #d2dceb;
+            padding-top: 0.6rem;
+            display: flex;
+            justify-content: flex-end;
+            font-weight: 500;
+            color: #0b1d31;
+        }
+
+        .balance-total span {
+            background: #e9eff8;
+            padding: 0.1rem 1.2rem;
+            border-radius: 40px;
+        }
+
+        .fragment-note {
+            font-size: 0.78rem;
+            text-align: right;
+            color: #62778f;
+            margin-top: 0.2rem;
+            opacity: 0.7;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 0.2rem 0 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4e6885;
+            flex-wrap: wrap;
+        }
+
+        .step-indicator span {
+            background: #eaf0f9;
+            padding: 0.3rem 1.4rem;
+            border-radius: 40px;
+            opacity: 0.5;
+            transition: 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .step-indicator span:hover:not(.active) {
+            opacity: 0.8;
+            background: #dce6f2;
+        }
+
+        .step-indicator span.active {
+            opacity: 1;
+            background: #d4e0f0;
+            color: #1a3551;
+            cursor: default;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .option-btn {
+            background: #f2f7ff;
+            border: 1px solid #d9e2f0;
+            border-radius: 60px;
+            padding: 1rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 460;
+            color: #1b3146;
+            text-align: left;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+        }
+
+        .option-btn:hover:not(.disabled-opt) {
+            background: #e6effb;
+            border-color: #a7bedb;
+            transform: scale(1.01);
+            box-shadow: 0 6px 14px -6px rgba(28, 65, 110, 0.12);
+        }
+
+        .option-btn.disabled-opt {
+            opacity: 0.7;
+            cursor: default;
+            filter: grayscale(0.1);
+        }
+
+        .option-btn .badge {
+            background: #c8d7ec;
+            border-radius: 40px;
+            padding: 0.1rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1f3d5e;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .option-btn .badge.ceo-badge { background: #c6d6ed; }
+        .option-btn .badge.acc-badge { background: #d3def0; }
+
+        .feedback-area {
+            margin-top: 1.6rem;
+            padding: 1rem 1.6rem;
+            border-radius: 28px;
+            background: #eef4fc;
+            border-left: 5px solid #96b1d1;
+            font-size: 1rem;
+            color: #1a2f47;
+            line-height: 1.5;
+            min-height: 4.2rem;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+        }
+
+        .feedback-area .highlight {
+            font-weight: 550;
+            color: #133452;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #c6d3e6;
+            border-radius: 40px;
+            padding: 0.6rem 1.8rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2b4a6b;
+            margin-top: 1.6rem;
+            cursor: pointer;
+            transition: 0.15s;
+            font-family: 'Segoe UI', 'Inter', sans-serif;
+            letter-spacing: 0.02em;
+            backdrop-filter: blur(2px);
+            background: #ffffff70;
+        }
+
+        .reset-btn:hover {
+            background: #e2ecfc;
+            border-color: #8aa8cc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .flex-end { display: flex; justify-content: flex-end; }
+        .footnote {
+            font-size: 0.7rem;
+            color: #7b8fa5;
+            margin-top: 1.2rem;
+            text-align: center;
+            opacity: 0.6;
+            letter-spacing: 0.02em;
+        }
+
+        @media (max-width: 550px) {
+            .card { padding: 1.5rem; }
+            .balance-grid { grid-template-columns: 1fr; gap: 0.2rem; }
+            .avatar { width: 44px; height: 44px; font-size: 1.4rem; }
+            .step-indicator { gap: 0.6rem; font-size: 0.7rem; }
+            .step-indicator span { padding: 0.2rem 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <!-- диалог -->
+    <div class="dialogue" id="dialogueBox">
+        <div class="avatar-row">
+            <div class="avatar ceo">👔</div>
+            <div class="speech-bubble ceo-bubble" id="ceoSpeech">
+                <span class="speaker-label">Директор</span> 
+                <span id="ceoText">Что там у нас с балансом? Коротко, по сути.</span>
+            </div>
+        </div>
+        <div class="avatar-row" style="margin-top: 0.3rem;">
+            <div class="avatar acc">🧾</div>
+            <div class="speech-bubble acc-bubble" id="accSpeech">
+                <span class="speaker-label">Бухгалтер</span>
+                <span id="accText">Смотрите, вот фрагмент. Что вы видите?</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- индикатор шага -->
+    <div class="step-indicator">
+        <span id="step1Label" class="active">📄 Баланс</span>
+        <span id="step2Label">📊 Прибыли</span>
+        <span id="step3Label">💸 Движение денег</span>
+    </div>
+
+    <!-- карточка баланса -->
+    <div class="balance-card" id="balanceCard">
+        <div class="balance-header">
+            <h4 id="balanceTitle">📋 Фрагмент бухгалтерского баланса</h4>
+            <span>тыс. руб.</span>
+        </div>
+        <div class="balance-grid" id="balanceGrid"></div>
+        <div class="balance-total" id="balanceTotal">
+            <span>Итого активы: 90 950</span>
+        </div>
+        <div class="fragment-note" id="fragmentNote">пассив — 23 710 (обязательства)</div>
+    </div>
+
+    <!-- вопрос -->
+    <div style="margin: 0.2rem 0 0.2rem; font-weight: 450; color: #1e3857; letter-spacing: -0.01em;">
+        <span id="questionLabel" style="background: #eaf1fb; padding: 0.2rem 1.2rem; border-radius: 40px; font-size: 0.9rem;">
+            🤔 Что означает этот фрагмент?
+        </span>
+    </div>
+
+    <div class="options" id="optionsContainer">
+        <button class="option-btn" data-opt="accountant" id="optAcc">
+            <span class="badge acc-badge">Бухгалтер</span> 
+            <span id="optAccText">«Структура активов, ликвидность, соотношение дебиторки и кредиторки»</span>
+        </button>
+        <button class="option-btn" data-opt="ceo" id="optCeo">
+            <span class="badge ceo-badge">Директор</span> 
+            <span id="optCeoText">«Сколько денег в обороте, можем ли рассчитаться с поставщиками»</span>
+        </button>
+    </div>
+
+    <!-- обратная связь -->
+    <div class="feedback-area" id="feedback">
+        <span style="opacity: 0.7;">👆 выберите вариант, чтобы увидеть разницу в восприятии</span>
+    </div>
+
+    <div class="flex-end">
+        <button class="reset-btn" id="resetBtn">⟳ начать заново</button>
+    </div>
+    <div class="footnote">диалог «что видит бухгалтер и руководитель» · три фрагмента</div>
+</div>
+
+<script>
+    (function() {
+        // ----- ТРИ ФРАГМЕНТА -----
+        const fragments = [
+            {
+                id: 0,
+                title: '📋 Фрагмент 1 · Активы и обязательства',
+                items: [
+                    { label: 'Основные средства', value: '48 200' },
+                    { label: 'Запасы', value: '23 540' },
+                    { label: 'Дебиторская задолженность', value: '12 870' },
+                    { label: 'Денежные средства', value: '6 340' },
+                    { label: 'Кредиторская задолженность', value: '14 210' },
+                    { label: 'Краткосрочные кредиты', value: '9 500' }
+                ],
+                total: 'Итого активы: 90 950',
+                note: 'пассив — 23 710 (обязательства)',
+                ceoSpeech: 'Что там у нас с балансом? Коротко, по сути.',
+                accSpeech: 'Смотрите, вот фрагмент. Что вы видите?',
+                question: '🤔 Что означает этот фрагмент?',
+                optAccText: '«Структура активов, ликвидность, соотношение дебиторки и кредиторки, оборотные средства»',
+                optCeoText: '«Сколько денег у нас в обороте, можем ли мы рассчитаться с поставщиками, достаточно ли основных средств для развития»',
+                feedbackAcc: '🧾 <span class="highlight">Бухгалтер</span> видит <strong>детали и нормативы</strong>: корректность оценки, сроки погашения, резервы, коэффициенты ликвидности. Каждая цифра должна быть подтверждена.',
+                feedbackCeo: '👔 <span class="highlight">Директор</span> видит <strong>стратегию и ресурсы</strong>: может ли компания платить по счетам, есть ли запас прочности, достаточно ли основных средств для масштабирования.',
+                accReply: 'Ну а я, как бухгалтер, вижу немного иначе.',
+                ceoReply: 'А я, как директор, смотрю на это шире.'
+            },
+            {
+                id: 1,
+                title: '📊 Фрагмент 2 · Финансовые результаты',
+                items: [
+                    { label: 'Выручка (накоп.)', value: '214 300' },
+                    { label: 'Себестоимость продаж', value: '138 700' },
+                    { label: 'Валовая прибыль', value: '75 600' },
+                    { label: 'Коммерческие расходы', value: '22 400' },
+                    { label: 'Управленческие расходы', value: '18 900' },
+                    { label: 'Прибыль от продаж', value: '34 300' }
+                ],
+                total: 'Чистая прибыль: 24 150',
+                note: 'рентабельность продаж ~ 11,3%',
+                ceoSpeech: 'А как у нас с прибыльностью? Что с выручкой и расходами?',
+                accSpeech: 'Вот второй фрагмент — отчёт о финансовых результатах. Обратите внимание на структуру затрат.',
+                question: '📊 Что для вас главное в этих цифрах?',
+                optAccText: '«Проверка соответствия доходов и расходов, правильность списания, налоговые последствия, резервы»',
+                optCeoText: '«Реальная маржинальность, эффективность затрат, можем ли мы инвестировать в развитие, дивиденды»',
+                feedbackAcc: '🧾 <span class="highlight">Бухгалтер</span> фокусируется на <strong>достоверности</strong>: правильность признания выручки, обоснованность расходов, соответствие стандартам, налоговые риски.',
+                feedbackCeo: '👔 <span class="highlight">Директор</span> видит <strong>эффективность бизнеса</strong>: маржинальность, окупаемость затрат, возможность реинвестировать прибыль, привлекательность для инвесторов.',
+                accReply: 'Я проверяю каждую цифру: все ли расходы подтверждены, правильно ли начислены налоги.',
+                ceoReply: 'А я смотрю, сколько мы заработали на самом деле и куда можно вложить деньги.'
+            },
+            {
+                id: 2,
+                title: '💸 Фрагмент 3 · Движение денежных средств',
+                items: [
+                    { label: 'Остаток на начало', value: '8 420' },
+                    { label: 'Поступления от покупателей', value: '189 600' },
+                    { label: 'Платежи поставщикам', value: '132 400' },
+                    { label: 'Зарплата и налоги', value: '41 200' },
+                    { label: 'Проценты по кредитам', value: '3 800' },
+                    { label: 'Капвложения (инвестиции)', value: '15 200' }
+                ],
+                total: 'Остаток на конец: 5 420',
+                note: 'чистый денежный поток: −3 000',
+                ceoSpeech: 'Ну и как у нас с живыми деньгами? Не засохнет ли поток?',
+                accSpeech: 'А вот и третий фрагмент — отчёт о движении денег. Здесь видно, откуда пришли и куда ушли средства.',
+                question: '💸 Что вы видите в этом денежном потоке?',
+                optAccText: '«Сопоставимость с прибылью, правильность классификации операций, остатки на счетах, кассовые разрывы»',
+                optCeoText: '«Хватает ли денег на текущие платежи, можем ли мы финансировать развитие, не придётся ли брать новые кредиты»',
+                feedbackAcc: '🧾 <span class="highlight">Бухгалтер</span> проверяет <strong>корректность</strong> отражения движения: не смешаны ли операционные и инвестиционные потоки, правильно ли учтены НДС и курсовые разницы.',
+                feedbackCeo: '👔 <span class="highlight">Директор</span> видит <strong>реальную платёжеспособность</strong>: достаточно ли денег для зарплаты, расчётов с поставщиками, новых проектов. Отрицательный поток — тревожный сигнал.',
+                accReply: 'Я сверяю эти цифры с банковскими выписками и учётными регистрами.',
+                ceoReply: 'А для меня главное — не попасть в кассовый разрыв и иметь деньги на развитие.'
+            }
+        ];
+
+        // ----- ЭЛЕМЕНТЫ -----
+        const ceoText = document.getElementById('ceoText');
+        const accText = document.getElementById('accText');
+        const feedback = document.getElementById('feedback');
+        const optAcc = document.getElementById('optAcc');
+        const optCeo = document.getElementById('optCeo');
+        const optAccText = document.getElementById('optAccText');
+        const optCeoText = document.getElementById('optCeoText');
+        const resetBtn = document.getElementById('resetBtn');
+        const questionLabel = document.getElementById('questionLabel');
+        const balanceGrid = document.getElementById('balanceGrid');
+        const balanceTotal = document.getElementById('balanceTotal');
+        const fragmentNote = document.getElementById('fragmentNote');
+        const balanceTitle = document.getElementById('balanceTitle');
+        const step1Label = document.getElementById('step1Label');
+        const step2Label = document.getElementById('step2Label');
+        const step3Label = document.getElementById('step3Label');
+
+        // ----- СОСТОЯНИЕ -----
+        let currentStep = 0;
+        let isAnswered = false;
+
+        // ----- ОТРИСОВКА -----
+        function renderFragment(step) {
+            const frag = fragments[step];
+            balanceGrid.innerHTML = frag.items.map(item => 
+                `<div class="balance-item"><span class="label">${item.label}</span><span class="value">${item.value}</span></div>`
+            ).join('');
+            balanceTotal.innerHTML = `<span>${frag.total}</span>`;
+            fragmentNote.textContent = frag.note;
+            balanceTitle.textContent = frag.title;
+
+            // индикаторы
+            [step1Label, step2Label, step3Label].forEach((el, idx) => {
+                el.classList.toggle('active', idx === step);
+            });
+
+            // диалог
+            ceoText.textContent = frag.ceoSpeech;
+            accText.textContent = frag.accSpeech;
+            questionLabel.textContent = frag.question;
+            optAccText.textContent = frag.optAccText;
+            optCeoText.textContent = frag.optCeoText;
+
+            // сброс выбора
+            isAnswered = false;
+            [optAcc, optCeo].forEach(btn => {
+                btn.classList.remove('disabled-opt');
+                btn.style.background = '#f2f7ff';
+                btn.style.borderColor = '#d9e2f0';
+            });
+            feedback.innerHTML = '<span style="opacity: 0.7;">👆 выберите вариант, чтобы увидеть разницу в восприятии</span>';
+        }
+
+        // ----- ПРИМЕНЕНИЕ ВЫБОРА -----
+        function applySelection(type) {
+            if (isAnswered) return;
+            const frag = fragments[currentStep];
+            if (type !== 'accountant' && type !== 'ceo') return;
+
+            [optAcc, optCeo].forEach(btn => btn.classList.add('disabled-opt'));
+            isAnswered = true;
+
+            if (type === 'accountant') {
+                optAcc.style.background = '#dce8fb';
+                optAcc.style.borderColor = '#8aa9d1';
+                optCeo.style.background = '#f2f7ff';
+                optCeo.style.borderColor = '#d9e2f0';
+                accText.textContent = frag.accReply || 'Ну а я, как бухгалтер, вижу немного иначе.';
+                ceoText.textContent = frag.ceoSpeech;
+                feedback.innerHTML = frag.feedbackAcc;
+            } else {
+                optCeo.style.background = '#dce8fb';
+                optCeo.style.borderColor = '#8aa9d1';
+                optAcc.style.background = '#f2f7ff';
+                optAcc.style.borderColor = '#d9e2f0';
+                ceoText.textContent = frag.ceoReply || 'А я, как директор, смотрю на это шире.';
+                accText.textContent = frag.accSpeech;
+                feedback.innerHTML = frag.feedbackCeo;
+            }
+        }
+
+        // ----- ПЕРЕКЛЮЧЕНИЕ ШАГА -----
+        function goToStep(step) {
+            if (step === currentStep) return;
+            if (step < 0 || step > 2) return;
+            currentStep = step;
+            renderFragment(step);
+        }
+
+        // ----- ОБРАБОТЧИКИ -----
+        optAcc.addEventListener('click', function() {
+            if (this.classList.contains('disabled-opt') || isAnswered) return;
+            applySelection('accountant');
+        });
+
+        optCeo.addEventListener('click', function() {
+            if (this.classList.contains('disabled-opt') || isAnswered) return;
+            applySelection('ceo');
+        });
+
+        step1Label.addEventListener('click', function() { if (!this.classList.contains('active')) goToStep(0); });
+        step2Label.addEventListener('click', function() { if (!this.classList.contains('active')) goToStep(1); });
+        step3Label.addEventListener('click', function() { if (!this.classList.contains('active')) goToStep(2); });
+
+        resetBtn.addEventListener('click', function() {
+            currentStep = 0;
+            renderFragment(0);
+            [optAcc, optCeo].forEach(btn => {
+                btn.classList.remove('disabled-opt');
+                btn.style.background = '#f2f7ff';
+                btn.style.borderColor = '#d9e2f0';
+            });
+            isAnswered = false;
+            feedback.innerHTML = '<span style="opacity: 0.7;">👆 выберите вариант, чтобы увидеть разницу в восприятии</span>';
+        });
+
+        // ----- СТАРТ -----
+        renderFragment(0);
+    })();
+</script>
+
+</body>
+</html>
